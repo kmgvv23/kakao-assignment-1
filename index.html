@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo App</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <!-- 헤더: 앱 타이틀 -->
+      <header class="header">
+        <h1 class="app-title">✅ Todo</h1>
+      </header>
+
+      <!-- 일간 뷰: 날짜 네비게이션 -->
+      <section class="date-nav">
+        <button class="date-btn" id="prevDateBtn">&#8249;</button>
+        <span class="current-date" id="currentDateDisplay"></span>
+        <button class="date-btn" id="nextDateBtn">&#8250;</button>
+      </section>
+
+      <!-- Todo 입력 영역 -->
+      <section class="input-section">
+        <input
+          type="text"
+          id="todoInput"
+          class="todo-input"
+          placeholder="새로운 할 일을 입력하세요"
+        />
+        <button id="addBtn" class="add-btn">추가</button>
+      </section>
+
+      <!-- 입력값이 비어있을 때 안내 메시지 -->
+      <p class="error-msg hidden" id="errorMsg">할 일을 입력해주세요!</p>
+
+      <!-- 상태 필터 탭 -->
+      <section class="filter-tabs">
+        <button class="tab-btn active" data-filter="all">전체</button>
+        <button class="tab-btn" data-filter="active">진행 중</button>
+        <button class="tab-btn" data-filter="completed">완료</button>
+      </section>
+
+      <!-- Todo 목록 -->
+      <ul class="todo-list" id="todoList"></ul>
+
+      <!-- 빈 상태 메시지 -->
+      <p class="empty-msg hidden" id="emptyMsg">할 일이 없어요 🎉</p>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,264 @@
+/* ===== 전역 리셋 및 기본 설정 ===== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f5f4fa;
+  color: #222;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 40px 16px;
+}
+
+/* ===== 앱 컨테이너 ===== */
+.container {
+  width: 100%;
+  max-width: 480px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 32px 28px;
+  box-shadow: 0 4px 24px rgba(103, 43, 224, 0.1);
+  height: fit-content;
+}
+
+/* ===== 헤더 ===== */
+.header {
+  margin-bottom: 24px;
+}
+
+.app-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #672be0;
+}
+
+/* ===== 날짜 네비게이션 (일간 뷰) ===== */
+.date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f0ebfc;
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin-bottom: 20px;
+}
+
+.date-btn {
+  background: none;
+  border: none;
+  font-size: 1.6rem;
+  color: #672be0;
+  cursor: pointer;
+  padding: 0 8px;
+  line-height: 1;
+  transition: opacity 0.15s;
+}
+
+.date-btn:hover {
+  opacity: 0.6;
+}
+
+.current-date {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #333;
+}
+
+/* ===== 입력 영역 ===== */
+.input-section {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.todo-input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 2px solid #e0d6f7;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.todo-input:focus {
+  border-color: #672be0;
+}
+
+.add-btn {
+  padding: 10px 18px;
+  background-color: #672be0;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.add-btn:hover {
+  background-color: #531ec0;
+}
+
+/* ===== 에러 메시지 ===== */
+.error-msg {
+  font-size: 0.82rem;
+  color: #e53e3e;
+  margin-bottom: 12px;
+  padding-left: 4px;
+}
+
+/* ===== 필터 탭 ===== */
+.filter-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 8px 0;
+  border: 2px solid #e0d6f7;
+  border-radius: 8px;
+  background: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab-btn:hover {
+  border-color: #672be0;
+  color: #672be0;
+}
+
+/* 선택된 탭 스타일 */
+.tab-btn.active {
+  background-color: #672be0;
+  border-color: #672be0;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ===== Todo 목록 ===== */
+.todo-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ===== Todo 항목 ===== */
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid #e0d6f7;
+  border-radius: 10px;
+  background: #fafafa;
+  transition: box-shadow 0.2s;
+}
+
+.todo-item:hover {
+  box-shadow: 0 2px 8px rgba(103, 43, 224, 0.08);
+}
+
+/* 완료된 항목 스타일 */
+.todo-item.completed {
+  background: #f5f4fa;
+  border-color: #ddd;
+}
+
+/* 완료 체크박스 */
+.complete-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: #672be0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Todo 텍스트 */
+.todo-text {
+  flex: 1;
+  font-size: 0.95rem;
+  color: #222;
+  word-break: break-all;
+}
+
+/* 완료 처리된 텍스트: 취소선 */
+.todo-item.completed .todo-text {
+  text-decoration: line-through;
+  color: #aaa;
+}
+
+/* 수정 입력 필드 (수정 모드일 때 표시) */
+.edit-input {
+  flex: 1;
+  padding: 4px 8px;
+  border: 1.5px solid #672be0;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+/* 버튼 그룹 */
+.btn-group {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.edit-btn,
+.save-btn,
+.delete-btn {
+  padding: 5px 10px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  font-weight: 500;
+  transition: opacity 0.15s;
+}
+
+.edit-btn {
+  background: #e0d6f7;
+  color: #672be0;
+}
+
+.save-btn {
+  background: #672be0;
+  color: #fff;
+}
+
+.delete-btn {
+  background: #fde8e8;
+  color: #e53e3e;
+}
+
+.edit-btn:hover,
+.save-btn:hover,
+.delete-btn:hover {
+  opacity: 0.75;
+}
+
+/* ===== 빈 상태 메시지 ===== */
+.empty-msg {
+  text-align: center;
+  color: #aaa;
+  font-size: 0.9rem;
+  margin-top: 24px;
+}
+
+/* ===== 유틸: hidden 클래스 ===== */
+.hidden {
+  display: none;
+}
