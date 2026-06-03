@@ -1,6 +1,6 @@
 /* =============================================
    app.js - VanillaJS Todo 앱 메인 로직
-   기능: CRUD / 상태 필터링 / 일간 뷰 / 로컬스토리지
+   기능: CRUD / 상태 필터링 / 일간 뷰 / 주간 뷰 / 로컬스토리지
    ============================================= */
 
 // ───────────────────────────────────────────
@@ -15,6 +15,9 @@ let currentFilter = 'all';
 
 // 현재 선택된 날짜 (문자열, "YYYY-MM-DD" 형식)
 let selectedDate = getTodayString();
+
+// 주간 뷰의 기준 날짜 (이 날짜가 속한 주를 표시)
+let weekBaseDate = getTodayString();
 
 
 // ───────────────────────────────────────────
@@ -39,6 +42,31 @@ function formatDateLabel(dateStr) {
   const day = date.getDate();
   const dayOfWeek = days[date.getDay()];
   return `${year}년 ${month}월 ${day}일 (${dayOfWeek})`;
+}
+
+/**
+ * dateStr이 속한 주의 월~일 날짜 배열 반환 (로컬 시간 기준)
+ * @param {string} dateStr - "YYYY-MM-DD"
+ * @returns {string[]} - 7개의 "YYYY-MM-DD" 문자열 배열 (월~일)
+ */
+function getWeekDates(dateStr) {
+  const date = new Date(dateStr + 'T00:00:00');
+  const dayOfWeek = date.getDay(); // 0=일, 1=월, ..., 6=토
+  // 월요일을 기준으로 시작일 계산
+  const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+  const monday = new Date(date);
+  monday.setDate(date.getDate() + diffToMonday);
+
+  const week = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    week.push(`${year}-${month}-${day}`);
+  }
+  return week;
 }
 
 /** 날짜 문자열에서 N일 전/후 날짜를 "YYYY-MM-DD"로 반환 (로컬 시간 기준) */
@@ -74,6 +102,9 @@ function loadTodos() {
 // 4. DOM 요소 참조
 // ───────────────────────────────────────────
 
+const weekDaysEl = document.getElementById('weekDays');
+const prevWeekBtn = document.getElementById('prevWeekBtn');
+const nextWeekBtn = document.getElementById('nextWeekBtn');
 const todoInput = document.getElementById('todoInput');
 const addBtn = document.getElementById('addBtn');
 const todoList = document.getElementById('todoList');
@@ -95,6 +126,59 @@ function renderDate() {
 }
 
 /**
+ * 주간 뷰 렌더링
+ * - weekBaseDate 기준 주의 월~일을 셀로 표시
+ * - 각 셀에 해당 날짜의 Todo 개수 표시
+ * - 오늘 / 선택된 날짜 시각적 구분
+ */
+function renderWeekView() {
+  const weekDates = getWeekDates(weekBaseDate);
+  const today = getTodayString();
+  const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
+
+  weekDaysEl.innerHTML = '';
+
+  weekDates.forEach((dateStr, index) => {
+    // 해당 날짜의 Todo 개수 계산
+    const count = todos.filter((t) => t.date === dateStr).length;
+
+    const cell = document.createElement('div');
+    cell.className = 'week-day-cell';
+    if (dateStr === today) cell.classList.add('today');
+    if (dateStr === selectedDate) cell.classList.add('selected');
+
+    // 요일 이름
+    const nameEl = document.createElement('span');
+    nameEl.className = 'week-day-name';
+    nameEl.textContent = dayNames[index];
+
+    // 날짜 숫자 (일)
+    const numEl = document.createElement('span');
+    numEl.className = 'week-day-num';
+    numEl.textContent = parseInt(dateStr.split('-')[2]); // "2026-06-03" → 3
+
+    // Todo 개수
+    const countEl = document.createElement('span');
+    countEl.className = 'week-day-count';
+    countEl.textContent = count > 0 ? `${count}개` : '';
+
+    cell.appendChild(nameEl);
+    cell.appendChild(numEl);
+    cell.appendChild(countEl);
+
+    // 날짜 셀 클릭 → 해당 날짜로 이동
+    cell.addEventListener('click', () => {
+      selectedDate = dateStr;
+      renderDate();
+      renderWeekView();
+      renderTodos();
+    });
+
+    weekDaysEl.appendChild(cell);
+  });
+}
+
+/**
  * 현재 필터 + 선택 날짜에 맞게 Todo 목록을 화면에 그림
  */
 function renderTodos() {
@@ -107,6 +191,9 @@ function renderTodos() {
     if (currentFilter === 'completed') return todo.completed;
     return true; // 'all'
   });
+
+  // Todo 개수가 바뀔 수 있으니 주간 뷰도 함께 업데이트
+  renderWeekView();
 
   // 목록 초기화
   todoList.innerHTML = '';
@@ -299,6 +386,17 @@ todoInput.addEventListener('input', () => {
   }
 });
 
+// 이전/다음 주 버튼
+prevWeekBtn.addEventListener('click', () => {
+  weekBaseDate = shiftDate(weekBaseDate, -7);
+  renderWeekView();
+});
+
+nextWeekBtn.addEventListener('click', () => {
+  weekBaseDate = shiftDate(weekBaseDate, +7);
+  renderWeekView();
+});
+
 // 날짜 이전/다음 버튼
 prevDateBtn.addEventListener('click', () => {
   selectedDate = shiftDate(selectedDate, -1);
@@ -330,9 +428,10 @@ tabBtns.forEach((btn) => {
 // ───────────────────────────────────────────
 
 function init() {
-  loadTodos();   // 로컬스토리지에서 데이터 불러오기
-  renderDate();  // 날짜 표시
-  renderTodos(); // Todo 목록 렌더링
+  loadTodos();       // 로컬스토리지에서 데이터 불러오기
+  renderDate();      // 일간 뷰 날짜 표시
+  renderWeekView();  // 주간 뷰 렌더링
+  renderTodos();     // Todo 목록 렌더링
 }
 
 // 페이지 로드 시 초기화 실행
